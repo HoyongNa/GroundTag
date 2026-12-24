@@ -1,0 +1,7 @@
+[package]
+name = "pkg_tag_kalman_core"
+type = "PERIODIC"
+description = "0-GC C11 1D Kalman BLE RSSI distance & anti-false-alarm departure state machine"
+ssot = "step_tag_rssi_kalman.jl"
+c11_sources = ["gs_tag_kalman.h", "gs_tag_kalman.c"]
+test_source = "test_tag_kalman.c"

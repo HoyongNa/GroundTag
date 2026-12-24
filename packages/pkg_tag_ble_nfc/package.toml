@@ -1,0 +1,5 @@
+[package]
+name = "pkg_tag_ble_nfc"
+type = "SOURCE"
+description = "BLE beacon/keyfinder scanner, 0x1802 GATT buzzer ringer, NFC NDEF 1-touch read/write, and last-known GPS recorder"
+sources = ["../../app/src/main/java/ai/groundstudio/tag/TagBleEngine.kt"]

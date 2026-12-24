@@ -1,0 +1,5 @@
+[package]
+name = "pkg_tag_ui"
+type = "UI"
+description = "Ultra-simple senior-friendly 1-screen Korean UI with giant cards, voice alert, proximity radar, and VWorld/OSM map"
+sources = ["../../app/src/main/java/ai/groundstudio/tag/MainActivity.kt", "../../app/src/main/java/ai/groundstudio/tag/TagMapView.kt"]

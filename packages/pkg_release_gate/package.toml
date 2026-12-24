@@ -1,0 +1,5 @@
+[package]
+name = "pkg_release_gate"
+type = "SINK"
+description = "Automated 0-GC C11 & senior-UX release gate for GroundTag"
+sources = ["verify_requirements.mjs"]

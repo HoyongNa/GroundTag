@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Crisp emerald-teal rounded squircle -->
+    <path
+        android:fillColor="#059669"
+        android:pathData="M24,6h60a18,18 0,0 1,18 18v60a18,18 0,0 1,-18 18h-60a18,18 0,0 1,-18 -18v-60a18,18 0,0 1,18 -18z" />
+    <!-- Outer soft radar ring -->
+    <path
+        android:fillColor="#34D399"
+        android:fillAlpha="0.35"
+        android:pathData="M54,22a32,32 0,1 0,0 64a32,32 0,1 0,0 -64z" />
+    <!-- Pure white map-pin silhouette -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,26c-12.15,0 -22,9.85 -22,22c0,16.5 22,34 22,34s22,-17.5 22,-34c0,-12.15 -9.85,-22 -22,-22z" />
+    <!-- Center warm emerald dot -->
+    <path
+        android:fillColor="#059669"
+        android:pathData="M54,39a9,9 0,1 0,0 18a9,9 0,1 0,0 -18z" />
+</vector>

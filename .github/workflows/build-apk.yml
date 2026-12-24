@@ -1,0 +1,80 @@
+name: Build GroundTag Signed Universal Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: C11 0-GC Kalman RSSI Core Verification Gate
+        run: |
+          mkdir -p .work/aot
+          gcc -O3 -std=c11 -ffp-contract=off -Wall -Wextra -Werror -Wshadow -Wstrict-prototypes \
+            packages/pkg_tag_kalman_core/gs_tag_kalman.c \
+            packages/pkg_tag_kalman_core/test_tag_kalman.c \
+            -lm -o .work/aot/test_tag_kalman_arm64
+          .work/aot/test_tag_kalman_arm64
+
+      - name: Run 8/8 GroundTag Gate
+        run: node packages/pkg_release_gate/verify_requirements.mjs
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Install Android SDK 35, NDK 26.3 & CMake 3.22
+        run: |
+          SDKMGR="$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager | head -n 1)"
+          yes | "$SDKMGR" --licenses > /dev/null || true
+          "$SDKMGR" "platforms;android-35" "build-tools;35.0.0" "cmake;3.22.1" "ndk;26.3.11579264"
+
+      - name: Restore or Generate Release Signing Keystore
+        env:
+          GTAG_KEYSTORE_B64: ${{ secrets.GTAG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$GTAG_KEYSTORE_B64" ]; then
+            printf '%s' "$GTAG_KEYSTORE_B64" | base64 -d > app/groundtag.p12
+          else
+            keytool -genkeypair -v -keystore app/groundtag.p12 -storetype PKCS12 \
+              -storepass groundtag2026 -keypass groundtag2026 -alias groundtag \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=GroundTag, OU=SeniorAntiLoss, O=GroundStudio, L=Seoul, C=KR"
+          fi
+
+      - name: Build Signed R8 Universal Release APK (minSdk 24 · ARM64+ARMv7)
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+        run: |
+          gradle assembleRelease --no-daemon --stacktrace
+          APK_NAME="GroundTag-v1.0.0-android.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK_NAME"
+          ls -lh "$APK_NAME"
+
+      - name: Publish Signed APK to GitHub Release (latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK_NAME="GroundTag-v1.0.0-android.apk"
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest "$APK_NAME" --clobber
+          else
+            gh release create latest "$APK_NAME" \
+              --title "찾아줘 (GroundTag v1.0.0) — 어르신용 초간편 우산·지갑 분실방지 NFC+BLE 태그 앱" \
+              --notes "NFC 1터치 등록 + BLE 1년 무충전 태그 연동 + 0-GC C11 칼만 거리 필터 + 놓고 나오면 음성 알림 + 마지막 위치 VWorld/OSM 지도"
+          fi

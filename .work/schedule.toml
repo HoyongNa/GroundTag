@@ -1,0 +1,24 @@
+[scheduler]
+major_cycle_us = 1000000
+minor_cycle_us = 10000
+clock_policy = "monotonic_raw"
+wait_strategy = "hybrid_spin"
+disable_cstates = false
+
+[[function_slot]]
+package = "pkg_tag_kalman_core"
+function = "gs_tag_on_rssi"
+core = 0
+offset_us = 0
+budget_us = 100
+max_iterations = 1
+compute_target = "simd_c11"
+
+[[function_slot]]
+package = "pkg_tag_kalman_core"
+function = "gs_tag_tick"
+core = 0
+offset_us = 100
+budget_us = 100
+max_iterations = 16
+compute_target = "simd_c11"
